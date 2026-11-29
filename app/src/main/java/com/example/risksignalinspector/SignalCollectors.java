@@ -69,44 +69,57 @@ public final class SignalCollectors {
     }
 
     static ExitIpStatus evaluateExitIpStatus(IpResult ipResult) {
+        return evaluateExitIpStatus(ipResult, false);
+    }
+
+    static ExitIpStatus evaluateExitIpStatus(IpResult ipResult, boolean hasLocalCnIpv6) {
         if (ipResult == null || !ipResult.finished) return ExitIpStatus.PENDING;
-        if (ipResult.hasAnyCnLeak()) return ExitIpStatus.LEAK;
+        if (ipResult.hasAnyCnLeak() || hasLocalCnIpv6) return ExitIpStatus.LEAK;
         if (ipResult.isAllFailed()) return ExitIpStatus.ALL_FAILED;
         if (!ipResult.success) return ExitIpStatus.PARTIAL_FAILED;
         return ExitIpStatus.OK;
     }
 
-    // 1. 出口 IP（HTTP / IPv6 / UDP(WebRTC) / DNS）
+    // 1. 出口 IP（HTTP / IPv6 / WebRTC / DNS + 本机网卡大陆 IPv6）
     private static void collectExitIp(Context ctx, AuditSnapshot snap, ConnectivityManager cm, IpResult ipResult) {
-        ExitIpStatus status = evaluateExitIpStatus(ipResult);
+        List<String> localV6List = new ArrayList<>();
+        String localCnIpv6 = scanLocalGlobalIpv6(localV6List);
+        boolean hasLocalCnIpv6 = localCnIpv6 != null;
+
+        ExitIpStatus status = evaluateExitIpStatus(ipResult, hasLocalCnIpv6);
+        snap.hasCnIpLeak = (status == ExitIpStatus.LEAK);
+
         String title = ctx.getString(R.string.row_exit_ip);
+        String brief = (status == ExitIpStatus.PENDING)
+                ? ctx.getString(R.string.ip_checking_brief)
+                : ipResult.briefLines(ctx);
+        if (status != ExitIpStatus.PENDING && hasLocalCnIpv6) {
+            brief = brief + "\n" + ctx.getString(R.string.ip_local_nic_cn_leak, localCnIpv6);
+        }
+
         SimpleRow row;
         switch (status) {
             case PENDING:
-                row = new SimpleRow(title, ctx.getString(R.string.status_checking),
-                        ctx.getString(R.string.ip_checking_brief), Level.NEUTRAL, R.drawable.ic_globe);
+                row = new SimpleRow(title, ctx.getString(R.string.status_checking), brief, Level.NEUTRAL, R.drawable.ic_globe);
                 break;
             case LEAK:
-                row = new SimpleRow(title, ctx.getString(R.string.status_leak),
-                        ipResult.briefLines(ctx), Level.ALERT, R.drawable.ic_globe);
+                row = new SimpleRow(title, ctx.getString(R.string.status_leak), brief, Level.ALERT, R.drawable.ic_globe);
                 break;
             case ALL_FAILED:
-                row = new SimpleRow(title, ctx.getString(R.string.status_query_failed),
-                        ipResult.briefLines(ctx), Level.WARN, R.drawable.ic_globe);
+                row = new SimpleRow(title, ctx.getString(R.string.status_query_failed), brief, Level.WARN, R.drawable.ic_globe);
                 break;
             case PARTIAL_FAILED:
-                row = new SimpleRow(title, ctx.getString(R.string.status_partial_failed),
-                        ipResult.briefLines(ctx), Level.WARN, R.drawable.ic_globe);
+                row = new SimpleRow(title, ctx.getString(R.string.status_partial_failed), brief, Level.WARN, R.drawable.ic_globe);
                 break;
             default:
-                row = new SimpleRow(title, ctx.getString(R.string.status_ok),
-                        ipResult.briefLines(ctx), Level.OK, R.drawable.ic_globe);
+                row = new SimpleRow(title, ctx.getString(R.string.status_ok), brief, Level.OK, R.drawable.ic_globe);
                 break;
         }
         addRow(snap, row);
 
         String sysDnsInfo = collectSystemDnsInfo(ctx, cm);
-        String localV6Info = collectLocalIpv6Info(ctx);
+        String localV6Info = ctx.getString(R.string.lbl_local_v6,
+                localV6List.isEmpty() ? ctx.getString(R.string.lbl_none) : join(localV6List, "; "));
         snap.techDetails.add(new DetailEntry(
                 ctx.getString(R.string.detail_title_ip),
                 (ipResult != null ? ipResult.detailText(ctx) : ctx.getString(R.string.ip_not_finished))
@@ -450,8 +463,8 @@ public final class SignalCollectors {
         else if (row.level == Level.WARN) snap.warnCount++;
     }
 
-    private static String collectLocalIpv6Info(Context ctx) {
-        List<String> v6Addrs = new ArrayList<>();
+    private static String scanLocalGlobalIpv6(List<String> allGlobalOut) {
+        String firstCnIpv6 = null;
         try {
             Enumeration<NetworkInterface> ifaces = NetworkInterface.getNetworkInterfaces();
             if (ifaces != null) {
@@ -465,7 +478,10 @@ public final class SignalCollectors {
                             String host = a.getHostAddress();
                             int pct = host.indexOf('%');
                             if (pct > 0) host = host.substring(0, pct);
-                            v6Addrs.add(nif.getName() + ": " + host);
+                            allGlobalOut.add(nif.getName() + ": " + host);
+                            if (firstCnIpv6 == null && isMainlandChinaIpv6(a.getAddress())) {
+                                firstCnIpv6 = host;
+                            }
                         }
                     }
                 }
@@ -473,8 +489,28 @@ public final class SignalCollectors {
         } catch (Exception e) {
             Log.w(TAG, "Failed to collect local IPv6 addresses", e);
         }
-        return ctx.getString(R.string.lbl_local_v6,
-                v6Addrs.isEmpty() ? ctx.getString(R.string.lbl_none) : join(v6Addrs, "; "));
+        return firstCnIpv6;
+    }
+
+    /**
+     * 匹配中国大陆主要运营商与教育网的公网 IPv6 分配段（APNIC 官方大段）：
+     * 电信 240e::/18、移动 2409:8000::/20、联通 2408:8000::/20、
+     * 广电 240a:4000::/21、教育网 2001:da8::/32 / 2001:250::/32 / 240c:c000::/20。
+     */
+    static boolean isMainlandChinaIpv6(byte[] addr) {
+        if (addr == null || addr.length != 16) return false;
+        int b0 = addr[0] & 0xFF;
+        int b1 = addr[1] & 0xFF;
+        int b2 = addr[2] & 0xFF;
+        int b3 = addr[3] & 0xFF;
+        if (b0 == 0x24 && b1 == 0x0E && (b2 & 0xC0) == 0x00) return true; // China Telecom 240e::/18
+        if (b0 == 0x24 && b1 == 0x09 && (b2 & 0xF0) == 0x80) return true; // China Mobile 2409:8000::/20
+        if (b0 == 0x24 && b1 == 0x08 && (b2 & 0xF0) == 0x80) return true; // China Unicom 2408:8000::/20
+        if (b0 == 0x24 && b1 == 0x0A && (b2 & 0xF8) == 0x40) return true; // China Broadnet 240a:4000::/21
+        if (b0 == 0x24 && b1 == 0x0C && (b2 & 0xF0) == 0xC0) return true; // CERNET 240c:c000::/20
+        if (b0 == 0x20 && b1 == 0x01 && b2 == 0x0D && b3 == 0xA8) return true; // CERNET2 2001:da8::/32
+        if (b0 == 0x20 && b1 == 0x01 && b2 == 0x02 && b3 == 0x50) return true; // CERNET 2001:250::/32
+        return false;
     }
 
     private static String collectSystemDnsInfo(Context ctx, ConnectivityManager cm) {

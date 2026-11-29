@@ -52,6 +52,7 @@
     <string name="ip_http_connect_err">无法连接出口 IP 查询服务</string>
     <string name="ip_overseas_stun_timeout">全部超时（5台海外 STUN 均无响应）</string>
     <string name="ip_fallback_stun_timeout">全部超时</string>
+    <string name="ip_local_nic_cn_leak">本机网卡 IPv6: %1$s (CN) · 大陆泄漏（开 VPN 仍可读到）</string>
     <string name="ip_not_tested">未检测</string>
 
     <!-- Row Briefs -->

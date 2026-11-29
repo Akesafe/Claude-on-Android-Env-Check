@@ -206,6 +206,7 @@ public final class SignalModels {
         public final List<SimpleRow> mainRows = new ArrayList<>();
         public final List<DetailEntry> techDetails = new ArrayList<>();
         public boolean claudeInstalled = false;
+        public boolean hasCnIpLeak = false;
         public int alertCount = 0;
         public int warnCount = 0;
 

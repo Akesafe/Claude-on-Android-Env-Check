@@ -3,6 +3,8 @@ package com.example.risksignalinspector;
 import com.example.risksignalinspector.SignalModels.ExitIpStatus;
 import com.example.risksignalinspector.SignalModels.IpResult;
 
+import java.net.InetAddress;
+
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -136,5 +138,26 @@ public class RiskSignalUnitTest {
         assertNull(ExitIpChecker.parseStunResponse(pkt, pkt.length, txId));
 
         assertNull(ExitIpChecker.parseStunResponse(pkt, 10, txId));
+    }
+
+    @Test
+    public void isMainlandChinaIpv6_matchesMajorCnIspsOnly() throws Exception {
+        assertTrue(SignalCollectors.isMainlandChinaIpv6(InetAddress.getByName("240e:3b1:1234::1").getAddress()));
+        assertTrue(SignalCollectors.isMainlandChinaIpv6(InetAddress.getByName("2409:8a1e:5678::1").getAddress()));
+        assertTrue(SignalCollectors.isMainlandChinaIpv6(InetAddress.getByName("2408:8207:9999::1").getAddress()));
+        assertTrue(SignalCollectors.isMainlandChinaIpv6(InetAddress.getByName("2001:da8:200::1").getAddress()));
+        assertFalse(SignalCollectors.isMainlandChinaIpv6(InetAddress.getByName("2606:4700:4700::1111").getAddress()));
+        assertFalse(SignalCollectors.isMainlandChinaIpv6(InetAddress.getByName("fe80::1").getAddress()));
+        assertFalse(SignalCollectors.isMainlandChinaIpv6(InetAddress.getByName("fd00::1").getAddress()));
+    }
+
+    @Test
+    public void evaluateExitIpStatus_localNicCnIpv6TriggersLeak() {
+        IpResult r = new IpResult();
+        r.finished = true;
+        r.success = true;
+        r.ip = "8.8.8.8";
+        r.countryCode = "US";
+        assertEquals(ExitIpStatus.LEAK, SignalCollectors.evaluateExitIpStatus(r, true));
     }
 }

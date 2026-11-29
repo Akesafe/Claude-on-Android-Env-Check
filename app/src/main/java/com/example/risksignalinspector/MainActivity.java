@@ -443,7 +443,7 @@ public class MainActivity extends Activity {
         String headline;
         String sub;
 
-        boolean hasCnIp = ipResult != null && ipResult.finished && ipResult.hasAnyCnLeak();
+        boolean hasCnIp = snap.hasCnIpLeak;
 
         if (snap.alertCount > 0) {
             bgColor = COLOR_ALERT_BG;

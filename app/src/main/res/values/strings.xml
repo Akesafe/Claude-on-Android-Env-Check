@@ -52,6 +52,7 @@
     <string name="ip_http_connect_err">Unable to reach IP lookup service</string>
     <string name="ip_overseas_stun_timeout">All timed out (5 overseas STUN servers)</string>
     <string name="ip_fallback_stun_timeout">All timed out</string>
+    <string name="ip_local_nic_cn_leak">Local NIC IPv6: %1$s (CN) · CN leak (visible over VPN)</string>
     <string name="ip_not_tested">Not tested</string>
 
     <!-- Row Briefs -->

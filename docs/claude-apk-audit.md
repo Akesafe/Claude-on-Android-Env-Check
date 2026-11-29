@@ -121,6 +121,7 @@ EOF
 3. [Aptoide — Claude by Anthropic 签名信息](https://claude-anthropic-pbc.en.aptoide.com/app)
 4. [Android Developers — Google Play Install Referrer 指南](https://developer.android.com/google/play/installreferrer?hl=zh-cn)
 5. [Android Developers — Play Install Referrer API 技术参考](https://developer.android.com/google/play/installreferrer/igetinstallreferrerservice?hl=zh-cn)
+6. [B1anYu/claude-telemetry-audit — Claude 三端遥测与隐私审计（Android 端 Sift 与网卡 IPv6 实测）](https://github.com/B1anYu/claude-telemetry-audit/blob/main/telemetry/android.md)
 
 ## 技术支持
 
