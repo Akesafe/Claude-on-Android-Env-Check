@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App & Navigation -->
+    <string name="app_name">Claude手机环境监测</string>
+    <string name="title_info">技术详情与说明</string>
+    <string name="btn_info">说明</string>
+    <string name="btn_back">返回</string>
+    <string name="btn_switch_lang">EN</string>
+    <string name="btn_recheck">重新检测</string>
+    <string name="btn_view_details">查看详情与说明</string>
+    <string name="toast_rechecking">正在重新检测…</string>
+    <string name="toast_copied">已复制：%1$s</string>
+
+    <!-- Common Status Badges -->
+    <string name="status_ok">正常</string>
+    <string name="status_checking">检测中…</string>
+    <string name="status_leak">泄漏</string>
+    <string name="status_query_failed">查询失败</string>
+    <string name="status_partial_failed">部分失败</string>
+    <string name="status_vpn_on">已开启 VPN</string>
+    <string name="status_proxy_on">已配置代理</string>
+    <string name="status_off">未开启</string>
+    <string name="status_on">已开启</string>
+    <string name="status_cn_tz_mismatch">中国时区(与IP不符)</string>
+    <string name="status_cn_tz">中国大陆时区</string>
+    <string name="status_cn_locale">简体中文(CN)</string>
+    <string name="status_tz_mismatch">与 IP 时区不同</string>
+    <string name="status_no_sim">无 SIM 卡</string>
+    <string name="status_cn_sim">中国大陆卡/网</string>
+    <string name="status_non_cn_sim">非大陆地区</string>
+    <string name="status_abnormal">存在异常</string>
+    <string name="status_no_gms">缺少 GMS</string>
+
+    <!-- Row Titles -->
+    <string name="row_exit_ip">出口 IP 地区</string>
+    <string name="row_proxy_vpn">本地代理状态</string>
+    <string name="row_tz_locale">时区与语言</string>
+    <string name="row_airplane">飞行模式</string>
+    <string name="row_carrier_sim">运营商 / SIM 地区</string>
+    <string name="row_integrity">系统完整性</string>
+
+    <!-- Exit IP Brief & Details -->
+    <string name="ip_checking_brief">正在检测 HTTP / IPv6 / WebRTC / DNS…</string>
+    <string name="ip_checking_short">检测中…</string>
+    <string name="ip_not_finished">尚未完成检测</string>
+    <string name="ip_http_failed">HTTP: 查询失败</string>
+    <string name="ip_cn_leak_tag"> · 大陆泄漏</string>
+    <string name="ip_match_tag"> · 一致</string>
+    <string name="ip_no_v6">无 IPv6 出口</string>
+    <string name="ip_udp_blocked">UDP 不通/已阻断</string>
+    <string name="ip_dns_failed">DNS 解析失败</string>
+    <string name="ip_http_connect_err">无法连接出口 IP 查询服务</string>
+    <string name="ip_overseas_stun_timeout">全部超时（5台海外 STUN 均无响应）</string>
+    <string name="ip_fallback_stun_timeout">全部超时</string>
+    <string name="ip_not_tested">未检测</string>
+
+    <!-- Row Briefs -->
+    <string name="vpn_detected_fallback">系统检测到 VPN 通道</string>
+    <string name="vpn_iface_prefix">通道: %1$s</string>
+    <string name="net_none">无活跃网络</string>
+    <string name="transport_wifi">Wi-Fi</string>
+    <string name="transport_cellular">蜂窝</string>
+    <string name="transport_ethernet">以太网</string>
+    <string name="airplane_on_brief">频繁切换会被客户端广播捕获</string>
+    <string name="airplane_off_brief">状态正常</string>
+    <string name="sim_none_brief">纯 Wi-Fi 或未插卡</string>
+    <string name="sim_detail_brief">SIM: %1$s | 网络: %2$s</string>
+    <string name="pi_disclaimer">仅供参考，以 Play Integrity Checker 的检测为准</string>
+    <string name="integrity_both_abnormal">检测到解锁及 Root 痕迹</string>
+    <string name="integrity_bl_abnormal">Bootloader 未锁或测试签名</string>
+    <string name="integrity_root_abnormal">检测到 Root/Hook 痕迹</string>
+    <string name="integrity_no_gms_brief">未检测到完整的 Google Play 服务</string>
+    <string name="integrity_ok_brief">未见解锁/Root 痕迹，GMS 正常</string>
+
+    <!-- Hero Banner -->
+    <string name="hero_alert_title">发现 %1$d 项异常</string>
+    <string name="hero_cn_leak_sub">检测到中国大陆 IP 出口</string>
+    <string name="hero_cn_leak_sub_warn">检测到中国大陆 IP 出口（另有 %1$d 项需注意）</string>
+    <string name="hero_alert_sub">建议先处理上方标红的异常项</string>
+    <string name="hero_alert_sub_warn">另有 %1$d 项需注意，建议先处理上方标红的异常项</string>
+    <string name="hero_warn_title">有 %1$d 项需要注意</string>
+    <string name="hero_warn_sub">未发现严重异常，保持固定干净节点即可</string>
+    <string name="hero_ok_title">当前环境正常</string>
+    <string name="hero_ok_sub">未检测到明显风控异常信号</string>
+
+    <!-- Info & Details Page -->
+    <string name="sec_guide">检测项说明</string>
+    <string name="guide_body">本项目依据 Claude 安卓官方版（com.anthropic.claude v1.261104.19）APK 静态分析与 DEX 符号表审计结果开发，零危险权限，采用与官方客户端同款的系统检测接口，帮助你直观排查本机风控与隐私暴露信号。\n\n1. 出口 IP 地区（HTTP / IPv6 / UDP / DNS）：并行检测常规 HTTP/TCP、纯 IPv6 出口、WebRTC 同款 STUN UDP 及系统真实递归 DNS 出口；任意一路落在中国大陆（CN）即判定为泄漏。\n\n2. 本地代理状态：采用与 Claude 相同的系统接口（TRANSPORT_VPN、NET_CAPABILITY_NOT_VPN 及 tun/wg 虚拟网卡）与系统 HTTP 代理属性检测。开启代理属常见使用方式，重点在于保持固定干净节点、避免高频跨区切换。\n\n3. 时区与语言：读取系统默认时区（TimeZone）与首选语言地区（Locale），并与出口 IP 对应时区交叉比对。\n\n4. 飞行模式与运营商：无需敏感权限即可读取飞行模式开关及 SIM/网络国家码；切勿短时间内反复开关飞行模式。\n\n5. 系统完整性：本地检查 Bootloader 锁定状态、Root/Hook 痕迹与 GMS 服务，仅供参考，请以 Play Integrity Checker 的官方远程检测结果为准。</string>
+    <string name="label_repo">开源项目地址（点击打开）</string>
+    <string name="label_github_link">GitHub 链接</string>
+    <string name="sec_tech_details">原始技术详情（点击任意项可复制）</string>
+    <string name="sec_live_events">飞行模式与网络切换记录</string>
+    <string name="live_events_empty">暂无切换记录（App 运行期间切换飞行模式或代理会记录在此）。</string>
+    <string name="btn_copy_report">复制完整技术报告</string>
+    <string name="label_full_report">完整自检报告</string>
+    <string name="btn_claude_settings">Claude 权限设置</string>
+    <string name="btn_claude_not_installed">Claude 未安装</string>
+    <string name="btn_vpn_settings">系统 VPN 设置</string>
+
+    <!-- Technical Detail Section Titles & Labels -->
+    <string name="detail_title_ip">出口 IP / IPv6 / WebRTC / DNS 明细</string>
+    <string name="detail_title_vpn">本地代理与网络接口明细</string>
+    <string name="detail_title_tz">系统时区与语言明细</string>
+    <string name="detail_title_sim">运营商与 SIM 原始字段（免敏感权限）</string>
+    <string name="detail_title_integrity">系统环境与完整性明细</string>
+    <string name="detail_title_claude_missing">Claude 安装包核验（仅详情可见）</string>
+    <string name="detail_claude_missing_body">本机未检测到 com.anthropic.claude。</string>
+    <string name="detail_title_claude">Claude 安装包签名与来源明细（仅详情可见）</string>
+    <string name="detail_title_ssaid">本应用 Android ID (SSAID)</string>
+    <string name="detail_ssaid_note">（说明：SSAID 按「设备 + 应用签名」隔离，同签名卸载重装不会重置，仅恢复出厂设置才会变化。）</string>
+
+    <string name="lbl_none">无</string>
+    <string name="lbl_not_detected">未检出</string>
+    <string name="lbl_not_installed">未安装</string>
+    <string name="lbl_read_failed">读取失败</string>
+    <string name="lbl_unknown_sideload">未知/本地侧载</string>
+    <string name="lbl_match">一致</string>
+    <string name="lbl_mismatch">不一致</string>
+    <string name="lbl_private_dns_auto">已开启(自动)</string>
+    <string name="lbl_private_dns_off">未开启</string>
+    <string name="lbl_sys_dns_unavail">系统配置 DNS: 无法获取</string>
+    <string name="lbl_sys_dns_no_net">系统配置 DNS: 无活跃网络</string>
+    <string name="lbl_sys_dns_no_lp">系统配置 DNS: 无 LinkProperties</string>
+    <string name="lbl_sys_dns_failed">系统配置 DNS: 读取失败</string>
+    <string name="lbl_sys_dns">系统配置 DNS: %1$s</string>
+    <string name="lbl_private_dns">私人 DNS (DoT): %1$s</string>
+    <string name="lbl_local_v6">本机全局 IPv6 地址: %1$s</string>
+
+    <!-- Live Events & Report -->
+    <string name="ev_airplane_on">飞行模式 -> 开启</string>
+    <string name="ev_airplane_off">飞行模式 -> 关闭</string>
+    <string name="ev_net_connected">网络已连接 -> %1$s</string>
+    <string name="ev_net_lost">网络断开</string>
+    <string name="net_generic">网络</string>
+    <string name="net_other">其他</string>
+    <string name="report_header">【Claude手机环境监测】</string>
+    <string name="report_tech_header">=== 技术详情 ===</string>
+    <string name="report_events_header">[实时切换记录]</string>
+</resources>
